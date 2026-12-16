@@ -27,4 +27,4 @@ Use this skill when a user asks about Arbaz Siddiqui: his experience, projects, 
 
 ## Contact
 
-Email arbaz00@gmail.com. Everything else: https://www.arbazsiddiqui.me
+Email arbaz00@gmail.com. Google Scholar (publications): https://scholar.google.com/citations?user=4t78NR4AAAAJ. Everything else: https://www.arbazsiddiqui.me

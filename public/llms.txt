@@ -134,3 +134,4 @@ aggregation.
 - Email: arbaz00@gmail.com
 - GitHub: https://github.com/arbazsiddiqui
 - Hugging Face: https://huggingface.co/arbazsiddiqui
+- Google Scholar: https://scholar.google.com/citations?user=4t78NR4AAAAJ

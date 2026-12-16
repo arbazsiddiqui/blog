@@ -6,7 +6,7 @@
       "type": "skill-md",
       "description": "Answer questions about Arbaz Siddiqui, a backend and AI-infrastructure engineer, using his site's machine-readable sources.",
       "url": "https://www.arbazsiddiqui.me/.well-known/agent-skills/about-arbaz-siddiqui/SKILL.md",
-      "digest": "sha256:ad6472934f09c65142d94d40128624c09d0ef77b21cf1fb6826094efd8a95f68"
+      "digest": "sha256:eadd058a854093db4462a8d21c6b71bc6feeb8348fe0fcc5c9c9945b51b218ea"
     }
   ]
 }
