@@ -6,6 +6,7 @@ export const SITE = {
   email: 'arbaz00@gmail.com',
   github: 'https://github.com/arbazsiddiqui',
   huggingface: 'https://huggingface.co/arbazsiddiqui',
+  scholar: 'https://scholar.google.com/citations?user=4t78NR4AAAAJ',
   linkedin: 'https://www.linkedin.com/in/arbazsiddiqui',
   twitter: 'https://x.com/ArbazSiddiqui_',
   substack: 'https://arbazsiddiqui.substack.com',

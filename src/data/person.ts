@@ -29,6 +29,7 @@ export const PERSON_FULL = {
   sameAs: [
     SITE.github,
     SITE.huggingface,
+    SITE.scholar,
     SITE.linkedin,
     SITE.twitter,
     SITE.substack,
