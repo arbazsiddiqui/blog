@@ -7,7 +7,7 @@ const jsonLdModel = {
   '@context': 'https://schema.org',
   '@type': 'SoftwareSourceCode',
   name: 'PageCleave',
-  description: 'A small model that splits a scanned stack of pages into separate documents. 16 languages, runs on a CPU or in the browser.',
+  description: 'A small model that splits a scanned stack of pages into separate documents. 15 languages, runs on a CPU or in the browser.',
   programmingLanguage: ['Python', 'JavaScript'],
   license: 'https://www.apache.org/licenses/LICENSE-2.0',
   author: PERSON_REF,
@@ -18,9 +18,9 @@ const jsonLd = [jsonLdModel, {"@context": "https://schema.org", "@type": "Breadc
 
 <Base
   title="PageCleave: split a scanned pile into documents"
-  description="PageCleave splits a scanned stack of pages into separate documents. 16 languages, a 1.3 MB model, runs on a CPU or in your browser."
+  description="PageCleave splits a scanned stack of pages into separate documents. 15 languages, a 1.3 MB model, runs on a CPU or in your browser."
   ogImage="/og/pagecleave.jpg"
-  ogImageAlt="PageCleave splits scanned stacks into documents: split accuracy 0.929 over 16 languages and 0.947 on English, against 0.599 and 0.759 for Nutrient doc-split-v1, at 1.3 MB against 934 MB."
+  ogImageAlt="PageCleave splits scanned stacks into documents: split accuracy 0.929 over 15 languages and 0.947 on English, against 0.599 and 0.759 for Nutrient doc-split-v1, at 1.3 MB against 934 MB."
   jsonLd={jsonLd}
 >
   <link rel="stylesheet" href="/pagecleave-demo/pagecleave-demo.css" />
@@ -64,7 +64,7 @@ const jsonLd = [jsonLdModel, {"@context": "https://schema.org", "@type": "Breadc
       <p>
         The browser runs the same features and trees as the Python package.
         Given the same page text and images, it makes the same decisions as
-        Python on 415 development piles in all 16 languages, with
+        Python on 415 development piles in all 15 languages, with
         probabilities equal to the 15th decimal place. Drawing and OCR
         differ a little in the browser, so a page's chance can move slightly.
       </p>

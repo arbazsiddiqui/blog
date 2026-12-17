@@ -1,12 +1,12 @@
 {
  "updated": "2026-12-17",
  "empty": "",
- "caption": "Test sets in 16 languages, 699 stacks. The score is F1 on document starts: 1.0 finds every start with no false ones.",
+ "caption": "Test sets in 15 languages, 699 stacks, with Chinese scored separately in simplified and traditional script. The score is F1 on document starts: 1.0 finds every start with no false ones.",
  "columns": [
   "Model",
   "Access",
   "Size",
-  "16 languages",
+  "15 languages",
   "English"
  ],
  "rows": [

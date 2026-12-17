@@ -20,8 +20,8 @@
   demo at https://www.arbazsiddiqui.me/voxlock/#demo. Paper: https://arxiv.org/abs/2610.40727
 - [PageCleave](https://www.arbazsiddiqui.me/pagecleave): splits a scanned stack of pages
   into separate documents. 300 decision trees in a 1.3 MB file; 0.929 split accuracy (F1)
-  averaged over 16 languages on 699 held-out stacks, against 0.599 for Nutrient doc-split-v1
-  (934 MB). Runs on a CPU, in the browser (demo at https://www.arbazsiddiqui.me/pagecleave/#demo)
+  averaged over 15 languages (Chinese scored separately in simplified and traditional script)
+  on 699 held-out stacks, against 0.599 for Nutrient doc-split-v1 (934 MB). Runs on a CPU, in the browser (demo at https://www.arbazsiddiqui.me/pagecleave/#demo)
   and as a Paperless-ngx pre-consume script. Apache-2.0, on PyPI and Hugging Face.
 - [kev-0.6b-browser-use](https://www.arbazsiddiqui.me/kev): 0.6B decision model for
   browser agents. Picks the element and the action on a page in one forward pass.
