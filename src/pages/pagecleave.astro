@@ -1,24 +1,74 @@
 ---
-// The results table fills from /pagecleave-demo/results.json.
+// The results table is rendered here from the demo's results.json, so it is in the HTML for crawlers; the demo
+// script leaves it alone (data-mounted).
 import Base from '../layouts/Base.astro';
 import { PERSON_REF } from '../data/person';
+import results from '../../public/pagecleave-demo/results.json';
+
+const URL_PAGE = 'https://www.arbazsiddiqui.me/pagecleave/';
+const LINKS = {
+  github: 'https://github.com/arbazsiddiqui/pagecleave',
+  hf: 'https://huggingface.co/arbazsiddiqui/pagecleave',
+  space: 'https://huggingface.co/spaces/arbazsiddiqui/pagecleave',
+  pypi: 'https://pypi.org/project/pagecleave/',
+  data: 'https://huggingface.co/datasets/arbazsiddiqui/pagecleave-bench',
+};
+const LANGUAGES = 'English, German, French, Spanish, Italian, Portuguese, Polish, Dutch, Indonesian, Vietnamese, Thai, Hindi, Japanese, Korean and Chinese (simplified and traditional)';
+const FAQ = [
+  { q: 'What is PageCleave?', a: 'An open model that splits a scanned stack of pages, one PDF, into separate documents: one PDF per letter, form or contract. It is 1.3 MB, works in 15 languages, runs on a CPU or in the browser, and is released under Apache-2.0.' },
+  { q: 'How accurate is it?', a: 'On 699 held-out test stacks in 15 languages it scores 0.929 split accuracy (F1 on document starts), against 0.599 for Nutrient doc-split-v1, the strongest open model tested. On English documents it scores 0.947 against 0.759. Chinese is scored separately in simplified and traditional script.' },
+  { q: 'How does it work?', a: 'For every pair of neighbouring pages it computes 401 numbers: page counters, shared text, repeated headers, layout and form numbers. 300 gradient-boosted decision trees turn them into the chance that the second page starts a new document, and 0.48 or more starts one.' },
+  { q: 'Does it need a GPU?', a: 'No. It splits a page in about 10 ms on one CPU core, about 95 pages a second. Scanned pages without a text layer need OCR first, about a second a page with Tesseract.' },
+  { q: 'How do I use it?', a: 'Install it with pip install pagecleave and run pagecleave split scan.pdf --out docs/ --lang deu. It also runs as a Paperless-ngx pre-consume script, in Docker, and in the demo on this page with nothing uploaded.' },
+  { q: 'Which languages does it support?', a: LANGUAGES + '. One 1.3 MB model covers all of them.' },
+  { q: 'Where are the code, weights and test data?', a: `Code and training recipe on GitHub (${LINKS.github}), weights on Hugging Face (${LINKS.hf}), the package on PyPI (${LINKS.pypi}) and the test sets with their scorer on Hugging Face (${LINKS.data}).` },
+];
 
 const jsonLdModel = {
   '@context': 'https://schema.org',
-  '@type': 'SoftwareSourceCode',
+  '@type': ['SoftwareApplication', 'SoftwareSourceCode'],
   name: 'PageCleave',
-  description: 'A small model that splits a scanned stack of pages into separate documents. 15 languages, runs on a CPU or in the browser.',
+  alternateName: 'pagecleave',
+  description: 'An open 1.3 MB model that splits a scanned stack of pages into separate documents, in 15 languages. 0.929 split accuracy (F1) on 699 held-out test stacks against 0.599 for Nutrient doc-split-v1; 300 decision trees over 401 numbers per page pair; runs on a CPU or in the browser.',
+  url: URL_PAGE,
+  image: 'https://www.arbazsiddiqui.me/og/pagecleave.jpg',
+  applicationCategory: 'DeveloperApplication',
+  applicationSubCategory: 'Document splitting, page stream segmentation',
+  operatingSystem: 'Linux, macOS, Windows, web browser',
+  softwareVersion: '1.0.1',
+  datePublished: '2026-12-17',
   programmingLanguage: ['Python', 'JavaScript'],
+  codeRepository: LINKS.github,
+  downloadUrl: LINKS.pypi,
   license: 'https://www.apache.org/licenses/LICENSE-2.0',
+  isAccessibleForFree: true,
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  keywords: 'document splitting, page stream segmentation, scanned PDF, OCR, Paperless-ngx, document AI, decision trees',
+  sameAs: [LINKS.github, LINKS.hf, LINKS.space, LINKS.pypi],
   author: PERSON_REF,
-  url: 'https://www.arbazsiddiqui.me/pagecleave/',
 };
-const jsonLd = [jsonLdModel, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://www.arbazsiddiqui.me/"}, {"@type": "ListItem", "position": 2, "name": "Projects", "item": "https://www.arbazsiddiqui.me/projects/"}, {"@type": "ListItem", "position": 3, "name": "PageCleave", "item": "https://www.arbazsiddiqui.me/pagecleave/"}]}];
+const jsonLdData = {
+  '@context': 'https://schema.org',
+  '@type': 'Dataset',
+  name: 'PageCleave-Bench',
+  description: 'A multilingual test set for splitting scanned page stacks into documents: 519 stacks and 15,289 pages in 14 configs (EU acts in six European languages, US federal documents, and government gazettes and press releases in Chinese, Japanese, Korean, Hindi, Thai, Vietnamese and Indonesian), with a scorer.',
+  url: LINKS.data,
+  license: `${LINKS.data}/blob/main/RIGHTS.md`,
+  isAccessibleForFree: true,
+  creator: PERSON_REF,
+  keywords: 'page stream segmentation, document splitting, benchmark, multilingual, OCR',
+};
+const jsonLdFaq = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: FAQ.map(({ q, a }) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
+};
+const jsonLd = [jsonLdModel, jsonLdData, jsonLdFaq, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://www.arbazsiddiqui.me/"}, {"@type": "ListItem", "position": 2, "name": "Projects", "item": "https://www.arbazsiddiqui.me/projects/"}, {"@type": "ListItem", "position": 3, "name": "PageCleave", "item": URL_PAGE}]}];
 ---
 
 <Base
-  title="PageCleave: split a scanned pile into documents"
-  description="PageCleave splits a scanned stack of pages into separate documents. 15 languages, a 1.3 MB model, runs on a CPU or in your browser."
+  title="PageCleave: split a scanned PDF into separate documents"
+  description="PageCleave is an open 1.3 MB model that splits a scanned PDF stack into separate documents in 15 languages: 0.929 split accuracy against 0.599 for Nutrient doc-split-v1. Runs on a CPU or in your browser."
   ogImage="/og/pagecleave.jpg"
   ogImageAlt="PageCleave splits scanned stacks into documents: split accuracy 0.929 over 15 languages and 0.947 on English, against 0.599 and 0.759 for Nutrient doc-split-v1, at 1.3 MB against 934 MB."
   jsonLd={jsonLd}
@@ -37,9 +87,9 @@ const jsonLd = [jsonLdModel, {"@context": "https://schema.org", "@type": "Breadc
     <dl class="facts">
       <dt>Size</dt><dd>1.3 MB · 300 decision trees over 401 numbers for each pair of pages</dd>
       <dt>Speed</dt><dd>3 to 6 ms a page for the split in Chrome on an Apple M2 Pro laptop. A page with no text layer needs OCR first: 1 to 2 seconds a page in the browser.</dd>
-      <dt>Languages</dt><dd>English, German, French, Spanish, Italian, Portuguese, Polish, Dutch, Indonesian, Vietnamese, Thai, Hindi, Japanese, Korean and Chinese (simplified and traditional)</dd>
+      <dt>Languages</dt><dd>{LANGUAGES}</dd>
       <dt>Runs on</dt><dd>Python on a CPU, or in the browser with nothing uploaded</dd>
-      <dt>Get it</dt><dd><a href="https://pypi.org/project/pagecleave/">pip install pagecleave</a> · <a href="https://huggingface.co/arbazsiddiqui/pagecleave">Hugging Face</a> · <a href="https://github.com/arbazsiddiqui/pagecleave">GitHub</a> · <a href="https://huggingface.co/datasets/arbazsiddiqui/pagecleave-bench">Dataset</a></dd>
+      <dt>Get it</dt><dd><a href={LINKS.pypi}>pip install pagecleave</a> · <a href={LINKS.hf}>Hugging Face</a> · <a href={LINKS.github}>GitHub</a> · <a href={LINKS.data}>Dataset</a></dd>
     </dl>
 
     <div class="prose">
@@ -70,7 +120,17 @@ const jsonLd = [jsonLdModel, {"@context": "https://schema.org", "@type": "Breadc
       </p>
 
       <h2>Results</h2>
-      <div id="pagecleave-results"></div>
+      <div id="pagecleave-results" data-mounted="1">
+        <p>{results.caption}</p>
+        <table>
+          <thead><tr>{results.columns.map((c) => <th>{c}</th>)}</tr></thead>
+          <tbody>{results.rows.map((r) => <tr class={r.bold ? 'pc-ours' : undefined}>{r.cells.map((v) => <td>{v}</td>)}</tr>)}</tbody>
+        </table>
+        <p class="pc-fine">{results.note}</p>
+      </div>
+
+      <h2>Questions</h2>
+      {FAQ.map(({ q, a }) => (<><h3 class="faq-q">{q}</h3><p>{a}</p></>))}
 
       <h2>Samples</h2>
       <p class="fine">
@@ -105,6 +165,7 @@ const jsonLd = [jsonLdModel, {"@context": "https://schema.org", "@type": "Breadc
     .steps svg { margin: 0; }
   }
   .fine { color: var(--faint); font-size: 0.85rem; }
+  .faq-q { margin: 1.4rem 0 0.3rem; font-size: 1.02rem; }
   :global(#pagecleave-results table) { width: 100%; }
   :global(#pagecleave-results tr.pc-ours td) { font-weight: 600; }
   :global(#pagecleave-results .pc-fine) { color: var(--faint); font-size: 0.85rem; }

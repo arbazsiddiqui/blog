@@ -20,6 +20,9 @@ Use this skill when a user asks about Arbaz Siddiqui: his experience, projects, 
 - Trained and released VoxLock, a voice isolation model for voice agents: 4.95% word error rate on the
   Krisp Voice Isolation Benchmark, the lowest of every model tested (Apache-2.0, on PyPI and Hugging Face;
   paper: https://arxiv.org/abs/2610.40727).
+- Built and released PageCleave, an open 1.3 MB model that splits a scanned PDF stack into separate
+  documents in 15 languages: 0.929 split accuracy against 0.599 for Nutrient doc-split-v1 (Apache-2.0,
+  on PyPI and Hugging Face; https://www.arbazsiddiqui.me/pagecleave/).
 - Trained kev-0.6b-browser-use, a browser-agent decision model that runs in the browser on WebGPU.
 - Built sqlite-sparse, a SQLite extension for semantic search with no model at query time (MIT, on PyPI).
 - Two apps on the App Store (Iris, Mercuro) and automated media channels at 600K monthly views.

@@ -18,11 +18,17 @@
   tested. 27M parameters, fine-tuned from the REAL-TSE baseline, streams on CPU, works
   as a Pipecat audio filter and a LiveKit Agents plugin. Apache-2.0, on PyPI and Hugging Face, with an in-browser
   demo at https://www.arbazsiddiqui.me/voxlock/#demo. Paper: https://arxiv.org/abs/2610.40727
-- [PageCleave](https://www.arbazsiddiqui.me/pagecleave): splits a scanned stack of pages
-  into separate documents. 300 decision trees in a 1.3 MB file; 0.929 split accuracy (F1)
-  averaged over 15 languages (Chinese scored separately in simplified and traditional script)
-  on 699 held-out stacks, against 0.599 for Nutrient doc-split-v1 (934 MB). Runs on a CPU, in the browser (demo at https://www.arbazsiddiqui.me/pagecleave/#demo)
-  and as a Paperless-ngx pre-consume script. Apache-2.0, on PyPI and Hugging Face.
+- [PageCleave](https://www.arbazsiddiqui.me/pagecleave): open model that splits a scanned stack
+  of pages (one PDF) into separate documents, one PDF per letter, form or contract. 1.3 MB: 300
+  gradient-boosted decision trees over 401 numbers per pair of neighbouring pages (page counters,
+  shared text, repeated headers, layout, form numbers). 0.929 split accuracy (F1 on document
+  starts) averaged over 15 languages on 699 held-out stacks, against 0.599 for Nutrient
+  doc-split-v1 (934 MB), the strongest open model tested; 0.947 against 0.759 on English. About
+  10 ms a page on one CPU core; OCR (Tesseract) is extra for scans without a text layer. Runs as
+  a Python package (pip install pagecleave), in the browser with nothing uploaded, in Docker and
+  as a Paperless-ngx pre-consume script. Apache-2.0. Demo: https://www.arbazsiddiqui.me/pagecleave/#demo.
+  Code: https://github.com/arbazsiddiqui/pagecleave. Weights: https://huggingface.co/arbazsiddiqui/pagecleave.
+  Test sets and scorer: https://huggingface.co/datasets/arbazsiddiqui/pagecleave-bench.
 - [kev-0.6b-browser-use](https://www.arbazsiddiqui.me/kev): 0.6B decision model for
   browser agents. Picks the element and the action on a page in one forward pass.
   32.2% step success on 1,000 Mind2Web test steps, level with Kev-9B, and runs in the
