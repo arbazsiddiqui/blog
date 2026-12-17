@@ -34,6 +34,8 @@
   Cross-Origin-Embedder-Policy: credentialless
 /sqlite-sparse-demo/*
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/pagecleave-demo/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
 
 # Files agents read: an hour.
 /llms.txt
@@ -45,6 +47,10 @@
 /sqlite-sparse-demo/*.mjs
   X-Robots-Tag: noindex
 /sqlite-sparse-demo/*.wasm
+  X-Robots-Tag: noindex
+/pagecleave-demo/lib/*
+  X-Robots-Tag: noindex
+/pagecleave-demo/samples/*
   X-Robots-Tag: noindex
 
 # VoxLock: cross-origin isolation lets onnxruntime-web use threads (credentialless keeps third-party scripts working).

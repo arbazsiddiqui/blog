@@ -1,0 +1,65 @@
+{
+ "updated": "2026-12-17",
+ "empty": "",
+ "caption": "Test sets in 16 languages, 699 stacks. The score is F1 on document starts: 1.0 finds every start with no false ones.",
+ "columns": [
+  "Model",
+  "Access",
+  "Size",
+  "16 languages",
+  "English"
+ ],
+ "rows": [
+  {
+   "cells": [
+    "PageCleave",
+    "open",
+    "1.3 MB",
+    "0.929",
+    "0.947"
+   ],
+   "bold": true
+  },
+  {
+   "cells": [
+    "Nutrient doc-split-v1",
+    "open",
+    "934 MB",
+    "0.599",
+    "0.759"
+   ],
+   "bold": false
+  },
+  {
+   "cells": [
+    "SigLIP2 first-page classifier",
+    "open",
+    "354 MB",
+    "0.230",
+    "0.388"
+   ],
+   "bold": false
+  },
+  {
+   "cells": [
+    "bert-pss",
+    "open",
+    "418 MB",
+    "0.157",
+    "0.587"
+   ],
+   "bold": false
+  },
+  {
+   "cells": [
+    "Split every page",
+    "rule",
+    "",
+    "0.279",
+    "0.417"
+   ],
+   "bold": false
+  }
+ ],
+ "note": "Full tables, Nutrient's leaderboard and the test data: github.com/arbazsiddiqui/pagecleave"
+}

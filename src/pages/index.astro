@@ -16,6 +16,7 @@ import horrorCard from '../assets/horror-card.png';
 import irisPipelineCard from '../assets/iris-pipeline-card.png';
 import kevBanner from '../assets/kev/banner.jpg';
 import voxBanner from '../assets/voxlock/banner.jpg';
+import pagecleaveBanner from '../assets/pagecleave/banner.jpg';
 import gardenCard from '../assets/garden/card.jpg';
 
 const posts = (await getCollection('blog')).sort(
@@ -53,6 +54,7 @@ const jsonLd = { '@context': 'https://schema.org', ...PERSON_FULL };
     <Rail label="Models and retrieval">
       <Work eager {...WORKS.ozan} img={ozanBanner} />
       <Work eager {...WORKS.vox} img={voxBanner} />
+      <Work {...WORKS.pagecleave} img={pagecleaveBanner} />
       <Work {...WORKS.kev} img={kevBanner} />
       <Work {...WORKS.sparse} img={sparseDiagram} />
     </Rail>

@@ -29,6 +29,21 @@ export const WORKS = {
       { label: 'GitHub', url: 'https://github.com/arbazsiddiqui/voxlock' },
     ],
   },
+  pagecleave: {
+    href: '/pagecleave',
+    title: 'PageCleave',
+    medium: 'Document splitting model',
+    sentence:
+      'Splits a scanned stack of pages into separate documents: one PDF in, one PDF per letter, form or contract out. 300 decision trees over 401 numbers that compare each pair of pages, so it works in 16 languages, runs on a CPU or in the browser, and plugs into Paperless-ngx. More accurate than every open model tested.',
+    stat: '0.929 split accuracy (F1) in 16 languages · 1.3 MB',
+    alt: 'One scanned stack of 24 pages split into ten documents, each a small pile with its page count',
+    links: [
+      { label: 'Demo', url: '/pagecleave/#demo' },
+      { label: 'Hugging Face', url: 'https://huggingface.co/arbazsiddiqui/pagecleave' },
+      { label: 'GitHub', url: 'https://github.com/arbazsiddiqui/pagecleave' },
+      { label: 'PyPI', url: 'https://pypi.org/project/pagecleave/' },
+    ],
+  },
   sparse: {
     href: '/sparse',
     title: 'sqlite-sparse',

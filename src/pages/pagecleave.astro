@@ -1,0 +1,111 @@
+---
+// The results table fills from /pagecleave-demo/results.json.
+import Base from '../layouts/Base.astro';
+import { PERSON_REF } from '../data/person';
+
+const jsonLdModel = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareSourceCode',
+  name: 'PageCleave',
+  description: 'A small model that splits a scanned stack of pages into separate documents. 16 languages, runs on a CPU or in the browser.',
+  programmingLanguage: ['Python', 'JavaScript'],
+  license: 'https://www.apache.org/licenses/LICENSE-2.0',
+  author: PERSON_REF,
+  url: 'https://www.arbazsiddiqui.me/pagecleave/',
+};
+const jsonLd = [jsonLdModel, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://www.arbazsiddiqui.me/"}, {"@type": "ListItem", "position": 2, "name": "Projects", "item": "https://www.arbazsiddiqui.me/projects/"}, {"@type": "ListItem", "position": 3, "name": "PageCleave", "item": "https://www.arbazsiddiqui.me/pagecleave/"}]}];
+---
+
+<Base
+  title="PageCleave: split a scanned pile into documents"
+  description="PageCleave splits a scanned stack of pages into separate documents. 16 languages, a 1.3 MB model, runs on a CPU or in your browser."
+  ogImage="/og/pagecleave.jpg"
+  ogImageAlt="PageCleave splits scanned stacks into documents: split accuracy 0.929 over 16 languages and 0.947 on English, against 0.599 and 0.759 for Nutrient doc-split-v1, at 1.3 MB against 934 MB."
+  jsonLd={jsonLd}
+>
+  <link rel="stylesheet" href="/pagecleave-demo/pagecleave-demo.css" />
+  <article class="narrow section">
+    <p class="kicker">Splits a scanned pile into documents</p>
+    <h1 class="page-title">PageCleave</h1>
+    <p class="lede">
+      One scanned stack in, separate documents out. Pick a sample or drop a
+      PDF. It runs in this tab and nothing is uploaded.
+    </p>
+
+    <div id="demo"><div id="pagecleave-demo" class="demo"><noscript>The demo needs JavaScript.</noscript></div></div>
+
+    <dl class="facts">
+      <dt>Size</dt><dd>1.3 MB · 300 decision trees over 401 numbers for each pair of pages</dd>
+      <dt>Speed</dt><dd>3 to 6 ms a page for the split in Chrome on an Apple M2 Pro laptop. A page with no text layer needs OCR first: 1 to 2 seconds a page in the browser.</dd>
+      <dt>Languages</dt><dd>English, German, French, Spanish, Italian, Portuguese, Polish, Dutch, Indonesian, Vietnamese, Thai, Hindi, Japanese, Korean and Chinese (simplified and traditional)</dd>
+      <dt>Runs on</dt><dd>Python on a CPU, or in the browser with nothing uploaded</dd>
+      <dt>Get it</dt><dd><a href="https://pypi.org/project/pagecleave/">pip install pagecleave</a> · <a href="https://huggingface.co/arbazsiddiqui/pagecleave">Hugging Face</a> · <a href="https://github.com/arbazsiddiqui/pagecleave">GitHub</a> · <a href="https://huggingface.co/datasets/arbazsiddiqui/pagecleave-bench">Dataset</a></dd>
+    </dl>
+
+    <div class="prose">
+      <h2>How it works</h2>
+    </div>
+    <ol class="steps">
+      <li>
+        <svg viewBox="0 0 120 72" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="40" y="6" width="40" height="52" rx="2" fill="var(--bg)"/><path d="M47 16h26M47 23h26M47 30h18M47 37h26M47 44h14" opacity=".55"/><path d="M30 64h60" opacity=".3"/></svg>
+        <div><b>Read each page</b><span>A small grey picture of the page, and its text from the PDF or from OCR.</span></div>
+      </li>
+      <li>
+        <svg viewBox="0 0 120 72" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="18" y="10" width="36" height="48" rx="2" fill="var(--bg)"/><rect x="66" y="10" width="36" height="48" rx="2" fill="var(--bg)"/><path d="M24 18h18M72 18h18" opacity=".55"/><path class="hl" d="M57 34h6" stroke-width="2.5"/><path d="M24 50h8M72 50h8" opacity=".55"/></svg>
+        <div><b>Compare neighbours</b><span>401 numbers for every two pages: page numbers, headers, form numbers, shared words, layout.</span></div>
+      </li>
+      <li>
+        <svg viewBox="0 0 120 72" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="8" y="12" width="28" height="38" rx="2" fill="var(--bg)"/><rect x="30" y="16" width="28" height="38" rx="2" fill="var(--bg)"/><path class="hl" d="M68 8v54" stroke-width="3" stroke-linecap="round"/><rect x="78" y="14" width="28" height="38" rx="2" fill="var(--bg)"/></svg>
+        <div><b>Split</b><span>300 small decision trees give each page its chance of starting a document. 0.48 or more starts one.</span></div>
+      </li>
+    </ol>
+
+    <div class="prose">
+      <p>
+        The browser runs the same features and trees as the Python package.
+        Given the same page text and images, it makes the same decisions as
+        Python on 415 development piles in all 16 languages, with
+        probabilities equal to the 15th decimal place. Drawing and OCR
+        differ a little in the browser, so a page's chance can move slightly.
+      </p>
+
+      <h2>Results</h2>
+      <div id="pagecleave-results"></div>
+
+      <h2>Samples</h2>
+      <p class="fine">
+        US documents: Internal Revenue Service, GovInfo (U.S. Government
+        Publishing Office), the Federal Register and the U.S. Court of Appeals
+        for the Federal Circuit, all public domain. EU documents: © European
+        Union, EUR-Lex and the Publications Office of the European Union, reused
+        under Commission Decision 2011/833/EU. The German sample was made to
+        look scanned for the demo and carries the OCR text layer a scanner adds;
+        the documents are otherwise unchanged. Dutch documents: open.overheid.nl
+        and officielebekendmakingen.nl, free to reuse under the Dutch Copyright
+        Act (articles 11 and 15b).
+      </p>
+    </div>
+  </article>
+</Base>
+
+<script is:inline type="module" src="/pagecleave-demo/pagecleave-demo.js"></script>
+
+<style>
+  .page-title { margin-block: 0.35rem 0.8rem; }
+  .lede { margin-bottom: 2.2rem; }
+  .demo { margin: 0 0 3.6rem; }
+  .steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; margin: 0.4rem 0 1.6rem; padding: 0; list-style: none; }
+  .steps svg { display: block; width: 100%; max-width: 8.5rem; height: auto; margin-bottom: 0.7rem; color: var(--fg); }
+  .steps .hl { stroke: var(--link, #1f56c3); }
+  .steps b { display: block; font-size: 1.02rem; }
+  .steps span { display: block; margin-top: 0.15rem; color: var(--soft); font-size: 0.94rem; line-height: 1.5; }
+  @media (max-width: 640px) {
+    .steps { grid-template-columns: 1fr; }
+    .steps li { display: grid; grid-template-columns: 5.5rem 1fr; gap: 1rem; align-items: center; }
+    .steps svg { margin: 0; }
+  }
+  .fine { color: var(--faint); font-size: 0.85rem; }
+  :global(#pagecleave-results table) { width: 100%; }
+  :global(#pagecleave-results tr.pc-ours td) { font-weight: 600; }
+  :global(#pagecleave-results .pc-fine) { color: var(--faint); font-size: 0.85rem; }
+</style>
