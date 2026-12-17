@@ -5,6 +5,8 @@ let model = null;
 const ready = fetch(new URL("./model/tiny_fix2.json", import.meta.url))
   .then((r) => { if (!r.ok) throw new Error(`model: HTTP ${r.status}`); return r.json(); })
   .then((doc) => { model = new Tiny(doc); });
+// Hugging Face counts a download when the model's config.yaml is requested, so a browser run counts like a pip install.
+fetch("https://huggingface.co/arbazsiddiqui/pagecleave/resolve/main/config.yaml", { method: "HEAD", mode: "no-cors" }).catch(() => {});
 
 self.onmessage = async ({ data }) => {
   try {
