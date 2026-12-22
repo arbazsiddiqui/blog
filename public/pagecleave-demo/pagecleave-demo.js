@@ -119,7 +119,11 @@ function thumbOf(canvas, w = 160) {
 const fan = (srcs) => `<span class="pc-fan">${srcs.map((u, k) => `<img alt="" src="${u}" style="--k:${k}" loading="lazy">`).join("")}</span>`;
 const HUES = [255, 150, 70, 300, 200, 110];
 const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
-const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
+const plural = (n, w, many = w + "s") => `${n} ${n === 1 ? w : many}`;
+// a page whose chance of starting a document sits in this band is shown as worth a second look
+const UNSURE_LO = 0.2, UNSURE_HI = 0.8;
+const PAPERLESS = "https://github.com/arbazsiddiqui/pagecleave#paperless-ngx";
+const VIEW_HEIGHT = 1600, VIEW_CACHE = 12;
 
 function mount(root) {
   root.classList.add("pc");
@@ -147,14 +151,33 @@ function mount(root) {
       <div class="pc-head">
         <p class="pc-big" data-big></p>
         <div class="pc-actions">
-          <button class="pc-btn pc-ghost" data-reset hidden>Undo changes</button>
+          <button class="pc-btn pc-ghost" data-undo hidden aria-keyshortcuts="Control+Z Meta+Z">Undo</button>
+          <button class="pc-btn pc-ghost" data-reset hidden>Reset to model's splits</button>
           <button class="pc-btn pc-ghost" data-again>Try another</button>
           <button class="pc-btn pc-primary" data-all>Download all</button>
         </div>
       </div>
       <p class="pc-meta" data-meta></p>
+      <p class="pc-check" data-check></p>
       <div class="pc-strip" data-strip></div>
-    </div>`;
+      <p class="pc-next">Do this automatically for every scan: <a href="${PAPERLESS}" target="_blank" rel="noopener">add PageCleave to Paperless-ngx ↗</a></p>
+    </div>
+    <dialog class="pc-view" data-view aria-labelledby="pc-view-title">
+      <div class="pc-view-bar">
+        <p class="pc-view-title" id="pc-view-title" data-vtitle></p>
+        <button class="pc-x" data-vclose aria-label="Close"></button>
+      </div>
+      <div class="pc-view-stage">
+        <figure class="pc-vpane" data-vprev><div class="pc-vmat"><div class="pc-vpage"></div></div><figcaption></figcaption></figure>
+        <div class="pc-vseam"><p data-vstate></p><button class="pc-btn" data-vtoggle aria-keyshortcuts="S"></button></div>
+        <figure class="pc-vpane" data-vcur><div class="pc-vmat"><div class="pc-vpage"></div></div><figcaption></figcaption></figure>
+      </div>
+      <div class="pc-view-foot">
+        <button class="pc-btn pc-ghost" data-vstep="-1" aria-keyshortcuts="ArrowLeft">← Previous</button>
+        <p class="pc-hint"><kbd>←</kbd> <kbd>→</kbd> step <span>·</span> <kbd>S</kbd> split or join <span>·</span> <kbd>Esc</kbd> close</p>
+        <button class="pc-btn pc-ghost" data-vstep="1" aria-keyshortcuts="ArrowRight">Next →</button>
+      </div>
+    </dialog>`;
   const $ = (q) => root.querySelector(q);
   const pick = $("[data-pick]"), work = $("[data-work]"), result = $("[data-result]"), pile = $("[data-pile]");
   const status = $("[data-status]"), barFill = $("[data-bar]"), errorLine = $("[data-error]");
@@ -168,7 +191,7 @@ function mount(root) {
     pick.hidden = v !== "pick"; work.hidden = v !== "work"; result.hidden = v !== "result";
     if (v !== "pick") errorLine.hidden = true;
   };
-  const state = { busy: false, pages: [], starts: new Set(), model: new Set(), bytes: null, name: "", timings: {} };
+  const state = { busy: false, pages: [], starts: new Set(), model: new Set(), bytes: null, name: "", timings: {}, past: [], future: [], doc: null };
   window.__pagecleave = state;
   // for timing from the console: median ms a page of features plus trees over reps runs of the loaded pile
   state.bench = async (reps = 5) => {
@@ -235,6 +258,8 @@ function mount(root) {
     const lang = langSel.value, useOcr = ocrBox.checked;
     const T = { render: 0, text: 0, ocr: 0, ocrPages: 0, prepare: 0 };
     let task = null, ok = false;
+    if (state.doc) { state.doc.destroy().catch(() => {}); state.doc = null; }
+    shown.clear();
     try {
       const lib = await pdfjs();
       task = lib.getDocument({ data: bytes.slice(), cMapUrl: asset(PDFJS + "cmaps/"), cMapPacked: true,
@@ -281,6 +306,8 @@ function mount(root) {
       Object.assign(state, { pages, grays, bytes, name, cut: res.cut, lang, ocr: useOcr });
       state.model = new Set(res.start.map((s, i) => (s ? i : -1)).filter((i) => i >= 0));
       state.starts = new Set(state.model);
+      state.past = []; state.future = [];
+      state.doc = task;
       state.timings = { ...T, split: res.ms, pages: n };
       const from = pile.getBoundingClientRect();
       view("result");
@@ -290,7 +317,7 @@ function mount(root) {
       console.error(e);
       fail(/password/i.test(e.message) ? "This PDF is password protected." : `Could not read this PDF. ${e.message}`);
     } finally {
-      if (task) task.destroy().catch(() => {});
+      if (task && !ok) task.destroy().catch(() => {});
       state.runs = (state.runs || 0) + 1;
       state.busy = false;
       root.classList.remove("busy");
@@ -303,10 +330,14 @@ function mount(root) {
     return s.map((a, k) => [a, (k + 1 < s.length ? s[k + 1] : state.pages.length) - 1]);
   };
   const strip = $("[data-strip]");
+  const unsure = (i) => i > 0 && state.pages[i].prob >= UNSURE_LO && state.pages[i].prob < UNSURE_HI;
+  const chanceText = (i) => (i === 0 ? "the first page" : `${Math.round(state.pages[i].prob * 100)}% chance this page starts a new document`);
+  const scoreHelp = () => `The model's chance that this page starts a new document. ${(state.cut ?? 0.48).toFixed(2)} or more starts one. ` +
+    `Amber means between ${UNSURE_LO.toFixed(2)} and ${UNSURE_HI.toFixed(2)}: worth a look.`;
   function seam(i) {
     const b = document.createElement("button");
     const on = state.starts.has(i);
-    b.className = "pc-seam" + (on ? " on" : "") + (on !== state.model.has(i) ? " edited" : "");
+    b.className = "pc-seam" + (on ? " on" : "") + (on !== state.model.has(i) ? " edited" : "") + (unsure(i) ? " unsure" : "");
     b.dataset.i = i;
     b.setAttribute("aria-label", on ? `Join pages ${i} and ${i + 1}` : `Split between pages ${i} and ${i + 1}`);
     b.setAttribute("aria-pressed", on);
@@ -324,9 +355,11 @@ function mount(root) {
     const src = state.pages.some((p) => p.source === "OCR") ? (state.pages.every((p) => p.source === "OCR") ? "Text read with OCR" : "Text from the PDF and OCR") : "Text from the PDF";
     $("[data-meta]").textContent = `${src}, ${(T.split / n).toFixed(1)} ms a page to split` +
       (T.ocrPages ? `, OCR ${(T.ocr / T.ocrPages / 1000).toFixed(1)} s a page` : "") +
-      `. Click between two pages to split or join. Drag a split to move it.`;
+      `. Click a page to see it large. Click between two pages to split or join, or drag a split to move it.`;
     const changed = [...state.starts].some((i) => !state.model.has(i)) || [...state.model].some((i) => !state.starts.has(i));
     $("[data-reset]").hidden = !changed;
+    $("[data-undo]").hidden = !state.past.length;
+    drawCheck();
     strip.replaceChildren();
     R.forEach(([a, b], k) => {
       if (a > 0) strip.append(seam(a));
@@ -341,15 +374,17 @@ function mount(root) {
       for (let i = a; i <= b; i++) {
         if (i > a) box.append(seam(i));
         const p = state.pages[i], fig = document.createElement("figure");
-        fig.className = "pc-page" + (i === a ? " first" : "");
+        fig.className = "pc-page" + (i === a ? " first" : "") + (unsure(i) ? " unsure" : "");
         fig.dataset.i = i;
-        fig.tabIndex = -1;
-        const chance = i === 0 ? "first page" : `${Math.round(p.prob * 100)}% chance of a new document`;
-        fig.title = `Page ${p.n}: ${chance}`;
+        fig.tabIndex = 0;
+        fig.setAttribute("role", "button");
+        fig.setAttribute("aria-label", `Page ${p.n}, ${chanceText(i)}${unsure(i) ? ", worth checking" : ""}. Open it large.`);
+        fig.title = `Page ${p.n}: ${chanceText(i)}. Click to see it large.`;
         const img = new Image();
-        img.src = p.thumb; img.alt = `Page ${p.n}`;
+        img.src = p.thumb; img.alt = "";
         fig.append(img);
         fig.insertAdjacentHTML("beforeend", `<figcaption><span>${p.n}</span><span class="pc-p">${i === 0 ? "start" : p.prob.toFixed(2)}</span></figcaption>`);
+        fig.querySelector(".pc-p").title = scoreHelp();
         box.append(fig);
       }
       strip.append(g);
@@ -384,6 +419,131 @@ function mount(root) {
       }
     }
   }
+
+  // every edit is a step: Undo (Ctrl+Z) walks back one, Ctrl+Shift+Z or Ctrl+Y walks forward again
+  function commit(next) {
+    const same = next.size === state.starts.size && [...next].every((i) => state.starts.has(i));
+    if (same) return;
+    state.past.push(state.starts); state.future = []; state.starts = next;
+    redraw();
+  }
+  const toggle = (i) => { const s = new Set(state.starts); s.has(i) ? s.delete(i) : s.add(i); commit(s); };
+  function undo() { if (!state.past.length) return; state.future.push(state.starts); state.starts = state.past.pop(); redraw(); }
+  function redo() { if (!state.future.length) return; state.past.push(state.starts); state.starts = state.future.pop(); redraw(); }
+  function redraw() { draw(); if (view$.open) showView(); }
+  document.addEventListener("keydown", (e) => {
+    if (!root.isConnected || result.hidden || state.busy || !(e.ctrlKey || e.metaKey) || e.altKey) return;
+    if (e.target.closest && e.target.closest("input, select, textarea")) return;
+    const k = e.key.toLowerCase();
+    if (k === "z" && !e.shiftKey) { e.preventDefault(); undo(); }
+    else if ((k === "z" && e.shiftKey) || k === "y") { e.preventDefault(); redo(); }
+  });
+
+  // the line that says which splits deserve a second look
+  function drawCheck() {
+    const box = $("[data-check]"), U = state.pages.map((_, i) => i).filter(unsure);
+    box.replaceChildren(); box.classList.toggle("calm", !U.length);
+    if (!U.length) { box.textContent = `Every split is clear-cut: no page scores between ${UNSURE_LO.toFixed(2)} and ${UNSURE_HI.toFixed(2)}.`; return; }
+    const kinds = new Set(U.map((i) => state.starts.has(i)));
+    const noun = kinds.size > 1 ? ["boundary", "boundaries"] : kinds.has(true) ? ["split", "splits"] : ["join", "joins"];
+    const b = document.createElement("b");
+    b.textContent = `${plural(U.length, ...noun)} worth checking:`;
+    box.append(b, ` ${U.length === 1 ? "page" : "pages"} `);
+    U.slice(0, 12).forEach((i, k) => {
+      if (k) box.append(k === Math.min(U.length, 12) - 1 && U.length <= 12 ? " and " : ", ");
+      const a = document.createElement("button");
+      a.className = "pc-link"; a.textContent = state.pages[i].n;
+      a.title = `Open page ${state.pages[i].n}: ${chanceText(i)}`;
+      a.onclick = () => openView(i);
+      box.append(a);
+    });
+    if (U.length > 12) box.append(` and ${U.length - 12} more`);
+    box.append(document.createTextNode(". "));
+    const why = document.createElement("span");
+    why.className = "pc-why"; why.textContent = "Amber scores sit near the line."; why.title = scoreHelp();
+    box.append(why);
+  }
+
+  // the page viewer: the page large, the page before it beside it, and the split between them as one button
+  const view$ = $("[data-view]"), vPrev = $("[data-vprev]"), vCur = $("[data-vcur]");
+  const shown = new Map();
+  let at = 0, viewSeq = 0;
+  function openView(i) {
+    if (state.busy || !state.pages.length) return;
+    at = Math.max(0, Math.min(state.pages.length - 1, i));
+    showView();
+    if (!view$.open) view$.showModal();
+  }
+  const docOf = (i) => { const R = ranges(); const k = R.findIndex(([a, b]) => i >= a && i <= b); return { k, a: R[k][0], b: R[k][1] }; };
+  async function pageImage(i) {
+    if (shown.has(i)) { const c = shown.get(i); shown.delete(i); shown.set(i, c); return c; }
+    const pdf = await state.doc.promise, page = await pdf.getPage(i + 1);
+    const vp = page.getViewport({ scale: 1 });
+    const c = await renderPage(page, Math.min(4, VIEW_HEIGHT / vp.height));
+    page.cleanup();
+    c.className = "pc-vcanvas"; c.setAttribute("role", "img"); c.setAttribute("aria-label", `Page ${i + 1}`);
+    shown.set(i, c);
+    while (shown.size > VIEW_CACHE) shown.delete(shown.keys().next().value);
+    return c;
+  }
+  function fill(fig, i, seq) {
+    const holder = fig.querySelector(".pc-vpage"), cap = fig.querySelector("figcaption");
+    fig.hidden = i < 0;
+    if (i < 0) return;
+    const d = docOf(i);
+    fig.style.setProperty("--h", HUES[d.k % HUES.length]);
+    cap.textContent = `Page ${state.pages[i].n} · document ${d.k + 1}, page ${i - d.a + 1} of ${d.b - d.a + 1}`;
+    if (holder.dataset.i === String(i) && holder.querySelector("canvas")) return;
+    holder.dataset.i = i;
+    const ph = new Image(); ph.src = state.pages[i].thumb; ph.alt = ""; ph.className = "pc-vthumb";
+    holder.replaceChildren(ph);
+    if (!state.doc) return;
+    pageImage(i).then((c) => { if (seq === viewSeq && holder.dataset.i === String(i)) holder.replaceChildren(c); }).catch(() => {});
+  }
+  function showView() {
+    const seq = ++viewSeq, p = state.pages[at], n = state.pages.length, split = state.starts.has(at);
+    const title = $("[data-vtitle]");
+    title.replaceChildren(`Page ${p.n} of ${n}`);
+    if (at > 0) {
+      const chip = document.createElement("span");
+      chip.className = "pc-chip" + (unsure(at) ? " unsure" : "");
+      chip.textContent = `${p.prob.toFixed(2)}${unsure(at) ? " · worth checking" : ""}`;
+      chip.title = scoreHelp();
+      title.append(chip);
+    }
+    fill(vPrev, at - 1, seq);
+    fill(vCur, at, seq);
+    view$.classList.toggle("split", split);
+    view$.classList.toggle("solo", at === 0);
+    const d = docOf(at), stateLine = $("[data-vstate]"), btn = $("[data-vtoggle]");
+    btn.hidden = at === 0;
+    if (at === 0) stateLine.textContent = "The first page starts document 1.";
+    else if (split) { stateLine.textContent = `Page ${p.n} starts document ${d.k + 1}.`; btn.textContent = `Join with page ${p.n - 1}`; }
+    else { stateLine.textContent = `Page ${p.n} continues document ${d.k + 1}.`; btn.textContent = "Split here"; }
+    btn.className = "pc-btn " + (split ? "pc-ghost" : "pc-primary");
+    view$.querySelector('[data-vstep="-1"]').disabled = at === 0;
+    view$.querySelector('[data-vstep="1"]').disabled = at === n - 1;
+  }
+  $("[data-vtoggle]").onclick = () => { if (at > 0) toggle(at); };
+  $("[data-vclose]").onclick = () => view$.close();
+  view$.querySelectorAll("[data-vstep]").forEach((b) => { b.onclick = () => openView(at + +b.dataset.vstep); });
+  view$.addEventListener("click", (e) => { if (e.target === view$) view$.close(); });
+  view$.addEventListener("keydown", (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); openView(at + (e.key === "ArrowRight" ? 1 : -1)); }
+    else if (e.key.toLowerCase() === "s" && at > 0) { e.preventDefault(); toggle(at); }
+  });
+  // on touch screens a sideways swipe steps through the pages
+  let swipe = null;
+  const stage = view$.querySelector(".pc-view-stage");
+  stage.addEventListener("touchstart", (e) => { if (e.touches.length === 1) swipe = { x: e.touches[0].clientX, y: e.touches[0].clientY }; }, { passive: true });
+  stage.addEventListener("touchend", (e) => {
+    if (!swipe) return;
+    const t = e.changedTouches[0], dx = t.clientX - swipe.x, dy = t.clientY - swipe.y;
+    swipe = null;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > 1.5 * Math.abs(dy)) openView(at + (dx < 0 ? 1 : -1));
+  });
+  view$.addEventListener("close", () => strip.querySelector(`.pc-page[data-i="${at}"]`)?.focus({ preventScroll: false }));
 
   // splits: click a seam to toggle, drag a split to move it; it snaps to the nearest gap
   let drag = null;
@@ -424,11 +584,8 @@ function mount(root) {
     if (e.type === "pointercancel") return;
     if (d.moved && d.target) {
       const to = +d.target.dataset.i;
-      if (to !== d.from && !state.starts.has(to)) { state.starts.delete(d.from); state.starts.add(to); }
-    } else if (!d.moved) {
-      state.starts.has(d.from) ? state.starts.delete(d.from) : state.starts.add(d.from);
-    }
-    draw();
+      if (to !== d.from && !state.starts.has(to)) { const s = new Set(state.starts); s.delete(d.from); s.add(to); commit(s); }
+    } else if (!d.moved) toggle(d.from);
   };
   strip.addEventListener("pointerup", end);
   strip.addEventListener("pointercancel", end);
@@ -437,18 +594,17 @@ function mount(root) {
     if (!s || (e.key !== "Enter" && e.key !== " ")) return;
     e.preventDefault();
     const i = +s.dataset.i;
-    state.starts.has(i) ? state.starts.delete(i) : state.starts.add(i);
-    draw();
+    toggle(i);
     strip.querySelector(`.pc-seam[data-i="${i}"]`)?.focus();
   });
-  // tap a page to see its number on touch screens
-  strip.addEventListener("click", (e) => {
+  // a page opens large, next to the page before it
+  strip.addEventListener("click", (e) => { const f = e.target.closest(".pc-page"); if (f) openView(+f.dataset.i); });
+  strip.addEventListener("keydown", (e) => {
     const f = e.target.closest(".pc-page");
-    if (!f) return;
-    for (const x of strip.querySelectorAll(".pc-page.peek")) if (x !== f) x.classList.remove("peek");
-    f.classList.toggle("peek");
+    if (f && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); openView(+f.dataset.i); }
   });
-  $("[data-reset]").onclick = () => { state.starts = new Set(state.model); draw(); };
+  $("[data-reset]").onclick = () => commit(new Set(state.model));
+  $("[data-undo]").onclick = () => undo();
   $("[data-again]").onclick = () => { if (!state.busy) view("pick"); };
   $("[data-all]").onclick = () => download(ranges(), null);
 

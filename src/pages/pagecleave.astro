@@ -12,6 +12,7 @@ const LINKS = {
   space: 'https://huggingface.co/spaces/arbazsiddiqui/pagecleave',
   pypi: 'https://pypi.org/project/pagecleave/',
   data: 'https://huggingface.co/datasets/arbazsiddiqui/pagecleave-bench',
+  paperless: 'https://github.com/arbazsiddiqui/pagecleave#paperless-ngx',
 };
 const LANGUAGES = 'English, German, French, Spanish, Italian, Portuguese, Polish, Dutch, Indonesian, Vietnamese, Thai, Hindi, Japanese, Korean and Chinese (simplified and traditional)';
 const FAQ = [
@@ -89,7 +90,7 @@ const jsonLd = [jsonLdModel, jsonLdData, jsonLdFaq, {"@context": "https://schema
       <dt>Speed</dt><dd>3 to 6 ms a page for the split in Chrome on an Apple M2 Pro laptop. A page with no text layer needs OCR first: 1 to 2 seconds a page in the browser.</dd>
       <dt>Languages</dt><dd>{LANGUAGES}</dd>
       <dt>Runs on</dt><dd>Python on a CPU, or in the browser with nothing uploaded</dd>
-      <dt>Get it</dt><dd><a href={LINKS.pypi}>pip install pagecleave</a> · <a href={LINKS.hf}>Hugging Face</a> · <a href={LINKS.github}>GitHub</a> · <a href={LINKS.data}>Dataset</a></dd>
+      <dt>Get it</dt><dd><a href={LINKS.pypi}>pip install pagecleave</a> · <a href={LINKS.hf}>Hugging Face</a> · <a href={LINKS.github}>GitHub</a> · <a href={LINKS.paperless}>Paperless-ngx</a> · <a href={LINKS.data}>Dataset</a></dd>
     </dl>
 
     <div class="prose">
@@ -122,15 +123,15 @@ const jsonLd = [jsonLdModel, jsonLdData, jsonLdFaq, {"@context": "https://schema
       <h2>Results</h2>
       <div id="pagecleave-results" data-mounted="1">
         <p>{results.caption}</p>
-        <table>
+        <div class="table-scroll"><table>
           <thead><tr>{results.columns.map((c) => <th>{c}</th>)}</tr></thead>
           <tbody>{results.rows.map((r) => <tr class={r.bold ? 'pc-ours' : undefined}>{r.cells.map((v) => <td>{v}</td>)}</tr>)}</tbody>
-        </table>
+        </table></div>
         <p class="pc-fine">{results.note}</p>
       </div>
 
       <h2>Questions</h2>
-      {FAQ.map(({ q, a }) => (<><h3 class="faq-q">{q}</h3><p>{a}</p></>))}
+      {FAQ.map(({ q, a }) => (<><h3 class="faq-q">{q}</h3><p class="faq-a">{a}</p></>))}
 
       <h2>Samples</h2>
       <p class="fine">
@@ -166,6 +167,8 @@ const jsonLd = [jsonLdModel, jsonLdData, jsonLdFaq, {"@context": "https://schema
   }
   .fine { color: var(--faint); font-size: 0.85rem; }
   .faq-q { margin: 1.4rem 0 0.3rem; font-size: 1.02rem; }
+  :global(.faq-a) { overflow-wrap: anywhere; }
+  :global(.table-scroll) { overflow-x: auto; }
   :global(#pagecleave-results table) { width: 100%; }
   :global(#pagecleave-results tr.pc-ours td) { font-weight: 600; }
   :global(#pagecleave-results .pc-fine) { color: var(--faint); font-size: 0.85rem; }
