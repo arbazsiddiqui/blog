@@ -4,7 +4,7 @@
 // present, fills <div id="pagecleave-results"> from results.json. Every asset loads relative to this file.
 const asset = (p) => new URL(p, import.meta.url).href;
 const PDFJS = "lib/pdfjs-6.5.438/", TESS = "lib/tesseract.js-7.0.0/", TESS_CORE = "lib/tesseract.js-core-7.0.0/";
-const DPI = 150, MIN_TEXT_CHARS = 20, MAX_SIDE = 3400, MAX_PAGES = 400;
+const DPI = 150, MIN_TEXT_CHARS = 20, THIN_TEXT_CHARS = 200, SCAN_COVER = 0.3, MAX_SIDE = 3400, MAX_PAGES = 400;
 const LANGS = [["eng", "English"], ["deu", "German"], ["fra", "French"], ["spa", "Spanish"], ["ita", "Italian"],
   ["por", "Portuguese"], ["pol", "Polish"], ["nld", "Dutch"], ["ind", "Indonesian"], ["vie", "Vietnamese"],
   ["tha", "Thai"], ["hin", "Hindi"], ["jpn", "Japanese"], ["kor", "Korean"], ["chi_sim", "Chinese (Simplified)"],
@@ -15,6 +15,7 @@ const LANG_DATA = "https://cdn.jsdelivr.net/gh/tesseract-ocr/tessdata_fast@4.1.0
 const ocrLangs = (lang) => (lang === "eng" ? "eng" : `${lang}+eng`);
 
 import { rgbaToGray, prepare, paperWhite } from "./js/image.js";
+import { stripBates } from "./js/stamps.js";
 
 let pdfjsLib = null;
 async function pdfjs() {
@@ -45,6 +46,25 @@ function layerText(content) {
   return normalizeLayer(out);
 }
 const visible = (t) => t.replace(/\s+/gu, "").length;
+// A layer this short on a scan may be only a stamp (Bates number, court header). In other scripts it is kept, as OCR
+// in the wrong language would replace good text with noise.
+const maybeStamp = (t) => visible(t) < THIN_TEXT_CHARS && [...t].every((c) => c < "\u0250" || !/\p{L}/u.test(c));
+// a picture over a third or so of the page makes it a scan; a logo or a signature does not
+async function isScan(page) {
+  const { fnArray, argsArray } = await page.getOperatorList(), O = pdfjsLib.OPS, [x0, y0, x1, y1] = page.view, stack = [];
+  const det = (m) => (m ? Math.abs(m[0] * m[3] - m[1] * m[2]) : 1);
+  let scale = 1, area = 0;
+  fnArray.forEach((f, i) => {
+    const a = argsArray[i];
+    if (f === O.save) stack.push(scale);
+    else if (f === O.restore || f === O.paintFormXObjectEnd) scale = stack.pop() ?? scale;
+    else if (f === O.transform) scale *= det(a);
+    else if (f === O.paintFormXObjectBegin) { stack.push(scale); scale *= det(a[0]); }
+    else if (f === O.paintImageXObject || f === O.paintInlineImageXObject || f === O.paintImageMaskXObject) area += scale;
+    else if (f === O.paintImageXObjectRepeat) area += scale * Math.abs(a[1] * a[2]) * a[3].length / 2;
+  });
+  return area >= SCAN_COVER * (x1 - x0) * (y1 - y0);
+}
 
 let splitWorker = null, splitSeq = 0;
 function runSplit(texts, grays) {
@@ -280,11 +300,12 @@ function mount(root) {
         T.prepare += performance.now() - t; t = performance.now();
         const text = layerText(await page.getTextContent());
         T.text += performance.now() - t;
-        pages.push({ n: i, thumb: thumbOf(canvas), text, source: visible(text) ? "text layer" : "none" });
+        pages.push({ n: i, thumb: thumbOf(canvas), text, source: visible(text) ? "text layer" : "none",
+          read: visible(text) < MIN_TEXT_CHARS || (useOcr && maybeStamp(text) && await isScan(page)) });
         addToPile(pages[i - 1].thumb, i);
         page.cleanup();
       }
-      const need = useOcr ? pages.filter((p) => visible(p.text) < MIN_TEXT_CHARS) : [];
+      const need = useOcr ? pages.filter((p) => p.read) : [];
       for (let k = 0; k < need.length; k++) {
         const p = need[k];
         const label = `Reading the text of page ${p.n} (${k + 1} of ${need.length})`;
@@ -292,16 +313,19 @@ function mount(root) {
         const page = await pdf.getPage(p.n);
         const canvas = greyCanvas(await renderPage(page, DPI / 72));
         const t = performance.now();
-        p.text = await ocrPage(canvas, lang, (m) => {
+        const layer = visible(p.text) < MIN_TEXT_CHARS ? null : p.text;   // a stamp, or a short page: keep it unless OCR reads far more
+        const text = await ocrPage(canvas, lang, (m) => {
           if (m.status === "recognizing text") say(label, (k + m.progress) / need.length);
           else if (m.status && m.status.startsWith("load")) say("Loading the OCR model", (k + (m.progress || 0) * 0.5) / need.length);
-        });
+        }).catch((e) => { if (layer === null) throw e; return ""; });
         T.ocr += performance.now() - t; T.ocrPages++;
+        if (layer !== null && visible(text) <= 2 * visible(layer)) { page.cleanup(); continue; }
+        p.text = text;
         p.source = "OCR";
         page.cleanup();
       }
       say("Splitting", 1);
-      const res = await runSplit(pages.map((p) => p.text), grays);
+      const res = await runSplit(stripBates(pages.map((p) => p.text)), grays);
       pages.forEach((p, i) => { p.prob = res.prob[i]; });
       Object.assign(state, { pages, grays, bytes, name, cut: res.cut, lang, ocr: useOcr });
       state.model = new Set(res.start.map((s, i) => (s ? i : -1)).filter((i) => i >= 0));
