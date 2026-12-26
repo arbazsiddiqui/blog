@@ -1,0 +1,85 @@
+---
+// Google Scholar reads the citation_* tags. The PDF has to sit in the same folder as this page.
+import Base from '../../layouts/Base.astro';
+import { PERSON_REF } from '../../data/person';
+
+const URL_PAGE = 'https://www.arbazsiddiqui.me/pagecleave/paper/';
+const PDF = 'siddiqui-2026-pagecleave.pdf';
+const DOI = '10.5281/zenodo.25662681';
+const TITLE = 'PageCleave: Multilingual Page Stream Segmentation with 1.3 MB of Boosted Trees';
+const KEYWORDS = ['page stream segmentation', 'document splitting', 'gradient boosting'];
+const ABSTRACT =
+  'Page stream segmentation identifies document boundaries in an ordered sequence of scanned pages. PageCleave uses 1.3 MB of boosted trees to classify adjacent page pairs from text overlap, page layout and statistics computed across the stack. On LANG16, a suite of 16 test sets in 15 languages checked for page-level overlap with the training data, PageCleave achieves 0.929 macro boundary F1. A 471 MB multilingual MiniLM cross-encoder trained on the same page pairs achieves 0.943, and the difference is larger for complete stacks: averaged across sets, PageCleave segments 63.3% of stacks without error against 71.5% for MiniLM. The strongest public checkpoint evaluated on all 16 sets, doc-split-v1, scores 0.599 at its development-selected threshold. PageCleave runs on one CPU core or locally in a browser. The model and code are released under Apache-2.0, and 13 of the 16 test sets under their source terms.';
+const BIBTEX = `@misc{siddiqui2026pagecleave,
+  title = {PageCleave: Multilingual Page Stream Segmentation with 1.3 MB of Boosted Trees},
+  author = {Siddiqui, Arbaz},
+  year = {2026},
+  publisher = {Zenodo},
+  doi = {${DOI}},
+  url = {https://doi.org/${DOI}}
+}`;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ScholarlyArticle',
+  headline: TITLE,
+  name: TITLE,
+  abstract: ABSTRACT,
+  author: PERSON_REF,
+  datePublished: '2026-12-26',
+  inLanguage: 'en',
+  keywords: KEYWORDS.join(', '),
+  url: URL_PAGE,
+  image: 'https://www.arbazsiddiqui.me/og/pagecleave.jpg',
+  identifier: { '@type': 'PropertyValue', propertyID: 'DOI', value: DOI },
+  sameAs: `https://doi.org/${DOI}`,
+  encoding: { '@type': 'MediaObject', contentUrl: URL_PAGE + PDF, encodingFormat: 'application/pdf' },
+};
+---
+
+<Base
+  title="PageCleave paper"
+  description="Preprint by Arbaz Siddiqui: splitting scanned page stacks into documents with 1.3 MB of boosted trees, tested on 16 sets in 15 languages. Abstract, PDF and citation."
+  ogImage="/og/pagecleave.jpg"
+  ogImageAlt="PageCleave splits scanned stacks into documents: split accuracy 0.929 over 15 languages."
+  ogType="article"
+  jsonLd={jsonLd}
+>
+  <Fragment slot="head">
+    <meta name="citation_title" content={TITLE} />
+    <meta name="citation_author" content="Arbaz Siddiqui" />
+    <meta name="citation_publication_date" content="2026/12/26" />
+    <meta name="citation_doi" content={DOI} />
+    <meta name="citation_language" content="en" />
+    <meta name="citation_keywords" content={KEYWORDS.join('; ')} />
+    <meta name="citation_abstract_html_url" content={URL_PAGE} />
+    <meta name="citation_pdf_url" content={URL_PAGE + PDF} />
+  </Fragment>
+  <article class="narrow section">
+    <h1 class="paper-title">{TITLE}</h1>
+    <p class="paper-author">Arbaz Siddiqui</p>
+    <p class="paper-date">Preprint, 26 December 2026</p>
+
+    <div class="prose">
+      <h2>Abstract</h2>
+      <p>{ABSTRACT}</p>
+    </div>
+
+    <dl class="facts">
+      <dt>Read it</dt><dd><a href={`/pagecleave/paper/${PDF}`} data-astro-reload>PDF, 10 pages</a></dd>
+      <dt>DOI</dt><dd><a href={`https://doi.org/${DOI}`}>{DOI}</a></dd>
+      <dt>Model</dt><dd><a href="/pagecleave/">Demo</a> · <a href="https://github.com/arbazsiddiqui/pagecleave">GitHub</a> · <a href="https://huggingface.co/arbazsiddiqui/pagecleave">Hugging Face</a></dd>
+      <dt>Test sets</dt><dd><a href="https://huggingface.co/datasets/arbazsiddiqui/pagecleave-bench">PageCleave-Bench</a></dd>
+    </dl>
+
+    <div class="prose">
+      <h2>Cite</h2>
+      <pre><code>{BIBTEX}</code></pre>
+    </div>
+  </article>
+</Base>
+
+<style>
+  .paper-title { font-size: clamp(1.7rem, 4.4vw, 2.5rem); line-height: 1.15; letter-spacing: -0.02em; text-wrap: balance; }
+  .paper-author { margin-top: 1rem; font-size: 1.1rem; color: var(--fg); }
+  .paper-date { margin: 0.15rem 0 2rem; color: var(--soft); }
+</style>

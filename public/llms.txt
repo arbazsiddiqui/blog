@@ -29,6 +29,7 @@
   as a Paperless-ngx pre-consume script. Apache-2.0. Demo: https://www.arbazsiddiqui.me/pagecleave/#demo.
   Code: https://github.com/arbazsiddiqui/pagecleave. Weights: https://huggingface.co/arbazsiddiqui/pagecleave.
   Test sets and scorer: https://huggingface.co/datasets/arbazsiddiqui/pagecleave-bench.
+  Paper (preprint): https://www.arbazsiddiqui.me/pagecleave/paper/, DOI 10.5281/zenodo.25662681.
 - [kev-0.6b-browser-use](https://www.arbazsiddiqui.me/kev): 0.6B decision model for
   browser agents. Picks the element and the action on a page in one forward pass.
   32.2% step success on 1,000 Mind2Web test steps, level with Kev-9B, and runs in the
