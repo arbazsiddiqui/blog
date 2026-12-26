@@ -5,7 +5,7 @@ import Rail from '../components/Rail.astro';
 import { WORKS } from '../data/works';
 import { SITE } from '../data/site';
 import { PERSON_FULL } from '../data/person';
-import { getCollection } from 'astro:content';
+import { getWriting } from '../data/writing';
 
 import ozanBanner from '../assets/ozan/ozan_banner.png';
 import sparseDiagram from '../assets/sparse/how-it-works.png';
@@ -19,9 +19,7 @@ import voxBanner from '../assets/voxlock/banner.jpg';
 import pagecleaveBanner from '../assets/pagecleave/banner.jpg';
 import gardenCard from '../assets/garden/card.jpg';
 
-const posts = (await getCollection('blog')).sort(
-  (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
-);
+const posts = await getWriting();
 
 const jsonLd = { '@context': 'https://schema.org', ...PERSON_FULL };
 ---
@@ -76,8 +74,8 @@ const jsonLd = { '@context': 'https://schema.org', ...PERSON_FULL };
       <ul class="rows">
         {posts.slice(0, 4).map((post) => (
           <li class="post-row">
-            <a class="row-link" href={`/${post.data.slug}/`}>{post.data.title}</a>
-            <span class="row-meta">{post.data.date.toLocaleDateString('en-US', { year: 'numeric', month: 'short' })}</span>
+            <a class="row-link" href={post.href}>{post.title}</a>
+            <span class="row-meta">{post.date.toLocaleDateString('en-US', { year: 'numeric', month: 'short' })}</span>
           </li>
         ))}
       </ul>
